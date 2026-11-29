@@ -303,6 +303,10 @@ export function pagePublicationDate(document: Doc, utcOffset?: string): Publicat
     ...PUBLISHED_META.map((selector) => document.querySelector(selector)?.getAttribute("content")),
     structuredPublished(document),
     document.querySelector('time[itemprop~="datePublished"][datetime]')?.getAttribute("datetime"),
+    // Baidu's news byline. IT之家 prints the publication time only here
+    // (`<span id="pubtime_baidu">2026/11/26 15:29:48</span>`), with no meta or JSON-LD date.
+    // An unlabelled <time> is still not a publication date.
+    document.querySelector("#pubtime_baidu")?.textContent,
   ];
   let day: PublicationDate | null = null;
   for (const value of values) {

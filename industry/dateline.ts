@@ -10,9 +10,10 @@ import { beijingMidnight, isValidDate } from "@aihot/contracts/time";
 export const LEGACY_EXACT_DATELINE = /^\d{4}-\d{2}-\d{2}$/;
 
 // Leading real day, optional " HH:mm[:ss][zone]", optional one note in （） or ().
+// The day may use hyphens or slashes: IT之家 and other Chinese bylines print 2026/11/26 15:29:48.
 // "T" is not a separator: YYYY-MM-DDT... is an ISO instant and is left to the timestamp reader,
-// so a UTC instant is not relabelled as the UTC calendar day.
-const DATELINE = /^(\d{4}-\d{2}-\d{2})(?: ([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?(?:Z|[+-](?:[01]\d|2[0-3]):?[0-5]\d)?)?(?:（[^）]*）|\([^)]*\))?$/;
+// so a UTC instant is not relabelled as the UTC calendar day. Month-first "11/24/2026" is not a dateline.
+const DATELINE = /^(\d{4})[-/](\d{2})[-/](\d{2})(?: ([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?(?:Z|[+-](?:[01]\d|2[0-3]):?[0-5]\d)?)?(?:（[^）]*）|\([^)]*\))?$/;
 
 export interface OriginalDateline {
   /** 原发日, YYYY-MM-DD. */
@@ -29,7 +30,7 @@ export function parseOriginalDateline(raw: string | null | undefined): OriginalD
   if (!evidence) return null;
   const match = DATELINE.exec(evidence);
   if (!match) return null;
-  const day = match[1]!;
+  const day = `${match[1]}-${match[2]}-${match[3]}`;
   if (!isValidDate(day)) return null;
   return { day, publishedAt: beijingMidnight(day), evidence };
 }

@@ -94,6 +94,13 @@ test('real pages, their data, slugs in other scripts and aliases with their own 
   assert.equal(resolveRedirect('/all/', '')?.location, '/all');
 });
 
+test('/policy redirects to the 国内政策 page', () => {
+  assert.equal(resolveRedirect('/policy', '')?.status, 301);
+  assert.equal(resolveRedirect('/policy', '')?.location, '/policies');
+  assert.equal(resolveRedirect('/policy/', '?from=nav')?.location, '/policies?from=nav');
+  assert.equal(resolveRedirect('/policies', ''), null);
+});
+
 test('the cut never leaves the site, climbs out of a path or writes what a header cannot carry', () => {
   for (const path of ['//evil.example%E3%80%82', '///evil.example%E3%80%82', '/%2F%2Fevil.example%E3%80%82', '/\\evil.example',
     '/%5C%5Cevil.example%E3%80%82']) {

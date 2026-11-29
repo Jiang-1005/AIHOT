@@ -23,3 +23,20 @@ test("every look's name fits the sidebar picker: 外观： plus at most four cha
   const { SITE_STYLES, shortLabel } = await import("../app/lib/site-styles.ts");
   for (const s of SITE_STYLES) assert.ok(`外观：${shortLabel(s)}`.length <= 7, s.id);
 });
+
+test("the default 全部 note names the browse floor and does not call the list the last 7 days", async () => {
+  const { defaultPoolNote } = await import("../app/features/feed/pool-note.ts");
+  const { SELECTION } = await import("@aihot/industry/selection");
+  const note = defaultPoolNote();
+  assert.equal(note, `默认列表显示评分不低于 ${SELECTION.browseFloor} 的内容；未评分的也会列出。使用搜索可查找全部已收录条目。`);
+  assert.equal(note.includes("近 7 天"), false);
+  assert.equal(note.includes("近7天"), false);
+});
+
+test("an empty today does not call an older lead 今日头版", async () => {
+  const { leadKicker } = await import("../app/lib/format.ts");
+  assert.equal(leadKicker("2026-11-29", 0, "2026-11-27T01:52:16.230Z"), "11月27日");
+  assert.equal(leadKicker("2026-11-29", 0, "2026-11-26T07:29:48.000Z"), "11月26日");
+  assert.equal(leadKicker("2026-11-29", 4, "2026-11-29T02:00:00.000Z"), "今日头版");
+  assert.equal(leadKicker("2026-11-29", 4, "2026-11-27T01:00:00.000Z"), "11月27日");
+});

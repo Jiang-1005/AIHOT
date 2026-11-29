@@ -11,6 +11,7 @@ import type { FacetsMeta } from "../components/facets/FacetChips";
 import { ActiveFilters, DesktopFacetBlock, FeedBar, SearchField } from "../features/feed/Filters";
 import { PillTabs } from "../components/ui/Tabs";
 import { DayList, Pagination } from "../features/feed/DayList";
+import { defaultPoolNote } from "../features/feed/pool-note";
 import { EmptyState } from "../components/ui/Page";
 import { IconSearch } from "../components/icons";
 import { PhoneBar } from "../components/shell/PhoneBar";
@@ -127,6 +128,10 @@ export default function AllPage() {
         meta={facets}
         search={<SearchField defaultValue={f.q ?? ""} keep={keep} />}
       />
+
+      {!f.q && (
+        <p className="mb-3 mt-1 text-[0.8125rem] leading-[1.6] text-ink-4 lg:mt-0">{defaultPoolNote()}</p>
+      )}
 
       {f.q && (
         <div className="mb-3 mt-1 flex flex-wrap items-center justify-between gap-2 lg:mt-0">

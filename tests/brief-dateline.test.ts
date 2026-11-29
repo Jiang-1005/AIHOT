@@ -76,6 +76,13 @@ test("the old exact-date check rejects annotated datelines, and a real calendar 
   }
   assert.equal(parseOriginalDateline("2026-11-24")?.publishedAt.toISOString(), ORIGINAL_AT.toISOString());
   assert.equal(parseOriginalDateline("2026-11-24 19:55")?.day, ORIGINAL_DAY);
+  const ithome = "2026/11/26 15:29:48";
+  assert.equal(parseOriginalDateline(ithome)?.day, "2026-11-26");
+  assert.equal(parseOriginalDateline(ithome)?.evidence, ithome);
+  assert.equal(parseOriginalDateline(ithome)?.publishedAt.toISOString(), beijingMidnight("2026-11-26").toISOString());
+  assert.equal(featuredDatelineDay({ publicationTime: ithome }), "2026-11-26");
+  assert.notEqual(planBriefPublication(ithome, IMPORT_DAY, DISCOVERED).slot, "undated");
+  assert.equal(parseOriginalDateline("2026/02/29"), null);
   assert.equal(featuredDatelineDay({ publicationTime: "2026-11-24 19:55" }), ORIGINAL_DAY, "a clock is not parsed as a UTC instant");
   assert.equal(featuredDatelineDay({ publicationTime: "2026-11-24T20:00:00.000Z" }), "2026-11-25", "an ISO instant still uses its Beijing day");
   assert.equal(parseOriginalDateline("2026-11-24T20:00:00.000Z"), null);

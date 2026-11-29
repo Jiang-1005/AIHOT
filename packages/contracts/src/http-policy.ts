@@ -52,6 +52,14 @@ const ENGINE_REDIRECTS: RedirectRule[] = [
   },
   {
     match: "regex",
+    path: "^/policy/?$",
+    status: 301,
+    location: "/policies",
+    keepQuery: true,
+    why: "国内政策 is /policies",
+  },
+  {
+    match: "regex",
     path: "^/(feed|rss|rss\\.xml|atom\\.xml)$",
     status: 301,
     location: "/feed.xml",

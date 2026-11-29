@@ -12,7 +12,7 @@ import { IconArrowRight, IconBuilding, IconGrid, IconLandmark, IconMessage } fro
 import { IntentLink } from "../../components/ui/IntentLink";
 import { ScoreLabel, shownScore } from "../../components/ui/Score";
 import { WordTitle } from "../../components/ui/WordTitle";
-import { rowDates } from "../../lib/format";
+import { leadKicker, rowDates } from "../../lib/format";
 import { publicCopy } from "../../lib/public-copy";
 import { rememberPreview } from "../item/preview";
 import type { MastheadIssue } from "./Masthead";
@@ -51,13 +51,14 @@ export function JournalHero({
   const noon = beijingAt(today, "12:00").getTime();
   const dates = rowDates(lead.item.publishedAt, lead.anchorAt, noon);
   const timeText = [dates.day, dates.clock].filter(Boolean).join(" ");
+  const kicker = leadKicker(today, todayCount, lead.item.publishedAt ?? lead.anchorAt);
   const headline = lead.item.title || (lead.item.summary ? shortAddresses(lead.item.summary) : lead.item.source.name);
   const summary = lead.item.summary ? shortAddresses(lead.item.summary) : null;
   const reason = publicCopy(lead.item.reason);
   const hasScore = shownScore(lead.item.score) !== null;
 
   return (
-    <section data-journal-hero="" aria-label="今日头版" className="mb-7 hidden grid-cols-1 gap-5 lg:grid-cols-12">
+    <section data-journal-hero="" aria-label={kicker} className="mb-7 hidden grid-cols-1 gap-5 lg:grid-cols-12">
       {/* Left 7 columns — Flagship Lead Feature Card */}
       <article
         data-hero-lead=""
@@ -67,7 +68,7 @@ export function JournalHero({
           <header className="flex items-center gap-2.5 text-[0.75rem] text-ink-4">
             <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-[0.75rem] font-semibold text-accent-ink">
               <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-              今日头版
+              {kicker}
             </span>
             <SourceLine item={lead.item} className="font-medium text-ink-3" />
             {timeText && (

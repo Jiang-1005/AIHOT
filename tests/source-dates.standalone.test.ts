@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { describeReport } from "@aihot/backend/events/relate";
 import { readable } from "@aihot/backend/content/extract";
+import { parseOriginalDateline } from "@aihot/industry/dateline";
 import { parseLooseDate, readPublicationDate, readRelativeDate, describePublicationTime } from "@aihot/backend/sources/dates";
 
 const iso = (v: string, offset?: string) => parseLooseDate(v, offset)?.toISOString() ?? null;
@@ -127,6 +128,21 @@ test("an article page's publication time without a zone is the same moment acros
 // An article page's own publication time is one reading for collection and extraction: its named
 // metadata in order, never a modification time, a related article's date in embedded app state, or the
 // update time some pages put in their structured data when they also name the original publication.
+test("an IT之家 byline in #pubtime_baidu is the publication time", () => {
+  const prose = `<p>${"The model is available to every developer from today, at the same price as before. ".repeat(4)}</p>`;
+  const page = `<html><head></head><body><h1>阿里云教师 AI 权益</h1><span id="pubtime_baidu">2026/11/26 15:29:48</span><article>${prose}</article></body></html>`;
+  const got = readable(page, "https://www.ithome.com/1/032/851.htm", { utcOffset: "+08:00" });
+  assert.equal(got?.publishedAt?.toISOString(), "2026-11-26T07:29:48.000Z");
+  assert.equal(got?.publicationTime, "2026-11-26T07:29:48.000Z");
+});
+
+test("a slash byline is an original publication day, and a month-first slash date is not", () => {
+  assert.equal(parseOriginalDateline("2026/11/26 15:29:48")?.day, "2026-11-26");
+  assert.equal(parseOriginalDateline("2026/11/26")?.publishedAt.toISOString(), "2026-11-25T16:00:00.000Z");
+  assert.equal(parseOriginalDateline("11/26/2026"), null);
+  assert.equal(parseOriginalDateline("2026/11/26T15:29:48"), null);
+});
+
 test("an article page's publication metadata is read one way, original publication first", () => {
   const prose = `<p>${"The model is available to every developer from today, at the same price as before. ".repeat(4)}</p>`;
   const page = (head: string, body = "") => `<html><head>${head}</head><body><article><h1>Release</h1>${prose}${body}</article></body></html>`;

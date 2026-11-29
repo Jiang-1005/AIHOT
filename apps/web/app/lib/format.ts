@@ -1,4 +1,4 @@
-import { beijingDate, beijingTime, beijingWeekday, monthDay as engineMonthDay } from "@aihot/contracts/time";
+import { beijingAt, beijingDate, beijingTime, beijingWeekday, monthDay as engineMonthDay } from "@aihot/contracts/time";
 
 /**
  * "9月28日" of a calendar date (YYYY-MM-DD). A day of another year than `now` (Beijing) carries its year, so an
@@ -6,6 +6,16 @@ import { beijingDate, beijingTime, beijingWeekday, monthDay as engineMonthDay } 
  */
 export function monthDay(date: string, now: number = Date.now()): string {
   return engineMonthDay(date, beijingDate(now));
+}
+
+/**
+ * The home lead's kicker. "今日头版" only when today actually has new selections and this lead is from
+ * today. An older story on a day the masthead calls "今日 0 条" is named by its own date.
+ */
+export function leadKicker(today: string, todayCount: number, leadAt: string): string {
+  const day = beijingDate(leadAt);
+  if (todayCount > 0 && day === today) return "今日头版";
+  return monthDay(day, beijingAt(today, "12:00").getTime());
 }
 
 /** A list cut into runs of the same Beijing day, in the list's own order. */
