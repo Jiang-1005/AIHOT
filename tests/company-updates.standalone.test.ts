@@ -160,6 +160,48 @@ test("isStockTickerNoise filters automated stock-movement boilerplate while keep
   );
 });
 
+test("卓越教育、中国东方教育、昂立教育、学大教育 match the CSV company string and do not take 新东方 or 东方财富", () => {
+  assert.equal(mapCompanyLabel("卓越教育")?.id, "zhuoyue");
+  assert.equal(mapCompanyLabel("卓越教育")?.name, "卓越教育");
+  assert.equal(mapCompanyLabel("卓越教育集团")?.id, "zhuoyue");
+  assert.equal(mapCompanyLabel("中国东方教育")?.id, "dongfangedu");
+  assert.equal(mapCompanyLabel("中国东方教育")?.name, "中国东方教育");
+  assert.equal(mapCompanyLabel("东方教育控股")?.id, "dongfangedu");
+  assert.equal(mapCompanyLabel("中国东方教育控股")?.id, "dongfangedu");
+  assert.equal(mapCompanyLabel("昂立教育")?.id, "angli");
+  assert.equal(mapCompanyLabel("新南洋昂立")?.id, "angli");
+  assert.equal(mapCompanyLabel("上海新南洋昂立教育科技")?.id, "angli");
+  assert.equal(mapCompanyLabel("学大教育")?.id, "xueda");
+  assert.equal(mapCompanyLabel("学大教育")?.name, "学大教育");
+  // 比较前会去掉括号，「学大（厦门）教育科技」剩下「学大教育科技」。
+  assert.equal(mapCompanyLabel("学大（厦门）教育科技")?.id, "xueda");
+  assert.equal(mapCompanyLabel("学大教育科技")?.id, "xueda");
+
+  assert.equal(mapCompanyLabel("新东方")?.id, "xdf");
+  assert.equal(mapCompanyLabel("东方财富"), null);
+  assert.equal(mapCompanyLabel("东方财富财富号"), null);
+  assert.equal(mapCompanyLabel("东方"), null);
+  assert.equal(mapCompanyLabel("卓越"), null);
+
+  for (const company of COMPANY_ROSTER) {
+    assert.equal(company.aliases.includes("东方"), false, company.id);
+    assert.equal(company.aliases.includes("卓越"), false, company.id);
+  }
+
+  assert.deepEqual(
+    companiesForItem({ tags: [], companies: [], rawCompany: "中国东方教育", title: "中国东方教育公布中期业绩" }).map((c) => c.id),
+    ["dongfangedu"],
+  );
+  assert.deepEqual(
+    companiesForItem({ tags: [], companies: [], rawCompany: "新东方", title: "新东方公布业绩" }).map((c) => c.id),
+    ["xdf"],
+  );
+  assert.deepEqual(
+    companiesForItem({ tags: ["新东方"], companies: ["新东方"], rawCompany: "东方财富", title: "东方财富转载新东方课程" }).map((c) => c.id),
+    ["xdf"],
+  );
+});
+
 test("companiesForItem rejects false-positive ambiguous auto-tags while keeping real matches", () => {
   assert.deepEqual(
     companiesForItem({
