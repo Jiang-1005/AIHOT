@@ -234,7 +234,7 @@ export default function CompanyUpdatesPage() {
       <header className="mb-6">
         <h1 data-page-title="" className="text-[1.75rem] font-semibold leading-[1.3] text-ink">国内公司动态</h1>
         <p className="mt-2 text-[0.875rem] leading-[1.7] text-ink-3">
-          追踪 21 家国内教育科技公司近 90 天公开动态与产品进展，支持按时间线或单公司筛选。
+          追踪 {data.companies.length} 家国内教育科技公司近 90 天公开动态与产品进展，支持按时间线或单公司筛选。
         </p>
         <p className="mt-1 text-[0.75rem] text-ink-4">
           {data.asOf} 北京时间 · {withNews} 家有动态
