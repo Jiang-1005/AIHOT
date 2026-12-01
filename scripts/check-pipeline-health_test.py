@@ -6,6 +6,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 SPEC = importlib.util.spec_from_file_location(
@@ -211,6 +212,17 @@ class IndustryInputs(unittest.TestCase):
 class CdnStaleness(unittest.TestCase):
     """Visitors read non-ts URLs through the CDN: right after a sync they may lag; past s-maxage+SWR they must not."""
     SYNC = at("2026-11-17T20:44:00")
+
+    def test_voices_page_uses_full_sync_next_to_catalog_update(self):
+        payloads = {
+            "/api/site/voices": '{"dataAsOf":"11 月 17 日 20:44 北京时间"}',
+            "/voices": '<p>数据截至 11 月 18 日 08:00 北京时间<!-- --> · 最近整站同步 11 月 17 日 20:44 北京时间</p>',
+            "/api/site/hot": '{}',
+            "/hot": '',
+        }
+        with patch.object(h, "get_public", side_effect=lambda path: (payloads[path], "HIT", 1)):
+            probes = h.cdn_probes(self.SYNC, self.SYNC)
+        self.assertEqual(probes[1][1], self.SYNC)
 
     def probes(self, voices, hot, origin_hot="2026-11-17T20:42:00"):
         v = at(voices) if voices else None

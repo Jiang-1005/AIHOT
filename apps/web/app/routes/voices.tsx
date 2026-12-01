@@ -542,13 +542,15 @@ export default function VoicesPage() {
     railTotal: counts.total,
   });
   const fetchedAt = useMemo(() => {
+    const catalogAt = formatFetchedAt(data.catalog.generatedAt?.replace(" ", "T"));
+    if (catalogAt) return catalogAt;
     if (data.dataAsOf) return data.dataAsOf;
     for (const item of items) {
       const text = formatFetchedAt(item.metrics?.metrics_fetched_at);
       if (text) return text;
     }
     return "";
-  }, [data.dataAsOf, items]);
+  }, [data.catalog.generatedAt, data.dataAsOf, items]);
 
   const clearAll = () => {
     setSource("all");
@@ -632,6 +634,7 @@ export default function VoicesPage() {
         <p className="mt-1 text-[0.75rem] text-ink-4">
           共 <span className="num">{counts.total}</span> 条 · 近 7 天 <span className="num">{counts.last7}</span> 条 · 已核实原文 <span className="num">{counts.verified}</span> 条
           {fetchedAt ? ` · 数据截至 ${fetchedAt}` : ""}
+            {data.dataAsOf && data.dataAsOf !== fetchedAt ? ` · 最近整站同步 ${data.dataAsOf}` : ""}
         </p>
       </header>
 

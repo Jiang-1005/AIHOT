@@ -286,7 +286,7 @@ def cdn_probes(sync_min, origin_hot_min):
     body, cache, age = get_public("/api/site/voices")
     out.append(("/api/site/voices 数据截至", parse_as_of(json.loads(body).get("dataAsOf", ""), sync_min.year), sync_min, f"{cache}/age {age}"))
     body, cache, age = get_public("/voices")
-    m = re.search(r"数据截至\s*([^<\"]{0,40})", body)
+    m = re.search(r"最近整站同步\s*([^<\"]{0,40})", body) or re.search(r"数据截至\s*([^<\"]{0,40})", body)
     out.append(("/voices 数据截至", parse_as_of(m[1] if m else "", sync_min.year), sync_min, f"{cache}/age {age}"))
     body, cache, age = get_public("/api/site/hot")
     ca = json.loads(body).get("computedAt")
